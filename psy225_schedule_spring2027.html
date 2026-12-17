@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSY 225 — Course Schedule Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal-deep:   #0B3D3A;
+    --teal:        #135C52;
+    --teal-bright: #17705E; /* darkened from #1E8A73 to meet 4.5:1 contrast */
+    --sand:        #F6F2E9;
+    --paper:       #FFFDF8;
+    --ink:         #1D2321;
+    --ink-soft:    #4B5450;
+    --gold:        #C79A3E;
+    --gold-text:   #7A5A12; /* darker gold for text: 6.3:1 on paper (WCAG AA) */
+    --line:        #DCD5C4;
+    --rule:        #C9C1AC;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
+  .skip-link{position:absolute; left:-9999px; top:8px; z-index:10; background:var(--paper); color:var(--teal-deep); padding:8px 14px; border-radius:8px; font-weight:600;}
+  .skip-link:focus{left:16px;}
+  a:focus-visible{outline:3px solid var(--gold); outline-offset:3px;}
+  .visually-hidden{position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;}
+  ul.days{list-style:none; padding:0;}
+  body{
+    margin:0;
+    background:var(--sand);
+    color:var(--ink);
+    font-family:'Public Sans', system-ui, sans-serif;
+    font-size:16px;
+    line-height:1.6;
+  }
+  h1,h2,h3{
+    font-family:'Source Serif 4', Georgia, serif;
+    color:var(--teal-deep);
+    margin:0 0 .4em 0;
+  }
+  a{color:var(--teal-bright);}
+  .mono{font-family:'IBM Plex Mono', monospace; letter-spacing:.02em;}
+
+  /* ---------- Masthead ---------- */
+  .masthead{
+    background:
+      radial-gradient(1200px 400px at 15% -20%, rgba(199,154,62,.18), transparent 60%),
+      linear-gradient(160deg, var(--teal-deep) 0%, var(--teal) 68%, #14655a 100%);
+    color:var(--paper);
+    padding:56px 32px 40px;
+    position:relative;
+    overflow:hidden;
+  }
+  .masthead::after{
+    content:"";
+    position:absolute; inset:auto -10% -60% auto;
+    width:640px; height:640px;
+    background:radial-gradient(circle, rgba(255,255,255,.05), transparent 70%);
+  }
+  .masthead-inner{max-width:980px; margin:0 auto; position:relative; z-index:1;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.78rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#CFE7DF;
+    margin-bottom:14px;
+  }
+  .masthead h1{
+    color:var(--paper);
+    font-size:clamp(1.9rem, 4vw, 2.7rem);
+    font-weight:700;
+    line-height:1.1;
+    max-width:22ch;
+  }
+  .masthead .sub{
+    color:#DCEEE8;
+    font-size:1.05rem;
+    max-width:60ch;
+    margin-top:10px;
+  }
+
+  /* ---------- Layout ---------- */
+  .layout{
+    max-width:980px;
+    margin:0 auto;
+    padding:44px 32px 100px;
+  }
+
+  .unit{margin-bottom:44px;}
+  .unit-head{
+    display:flex; align-items:baseline; gap:14px;
+    border-bottom:2px solid var(--rule);
+    padding-bottom:10px;
+    margin-bottom:16px;
+  }
+  .unit-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.85rem;
+    color:var(--gold-text);
+    letter-spacing:.08em;
+  }
+  .unit-head h2{font-size:1.3rem; margin:0;}
+  .unit-span{
+    margin-left:auto;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.8rem;
+    color:var(--ink-soft);
+  }
+
+  .week-card{
+    display:grid;
+    grid-template-columns:150px 1fr;
+    gap:18px;
+    align-items:start;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px 20px;
+    margin-bottom:12px;
+  }
+  @media(max-width:640px){
+    .week-card{grid-template-columns:1fr; gap:8px;}
+  }
+  .wk-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.75rem;
+    color:var(--gold-text);
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+  .wk-dates{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.88rem;
+    color:var(--teal-deep);
+    font-weight:500;
+    margin-top:2px;
+  }
+  .wk-body h3{
+    font-size:1.02rem;
+    margin:0 0 8px 0;
+  }
+  .wk-body p{margin:0 0 6px 0; font-size:.92rem; color:var(--ink-soft);}
+
+  /* Day-by-day rows inside each week card */
+  .days{display:flex; flex-direction:column; gap:6px; margin:0 0 4px 0;}
+  .day{
+    display:grid;
+    grid-template-columns:78px 1fr;
+    gap:12px;
+    font-size:.9rem;
+    color:var(--ink-soft);
+    padding:6px 0;
+    border-top:1px dashed var(--line);
+  }
+  .day:first-child{border-top:none; padding-top:0;}
+  .day-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.78rem;
+    color:var(--teal-deep);
+    padding-top:2px;
+    white-space:nowrap;
+  }
+  .day-label .dow{display:block; color:var(--gold-text); font-size:.7rem; letter-spacing:.06em; text-transform:uppercase;}
+  .day.off{color:#5F5F5F; font-style:italic;}
+  .day .note{display:block; font-size:.8rem; color:#6E5C30; margin-top:2px;}
+
+  .wk-tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+  .wk-meta .wk-tags{flex-direction:column; align-items:flex-start; margin-top:10px;}
+  @media(max-width:640px){ .wk-meta .wk-tags{flex-direction:row;} }
+  .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.72rem;
+    padding:3px 9px;
+    border-radius:999px;
+    border:1px solid var(--rule);
+    color:var(--teal-deep);
+    background:#EEF6F2;
+    white-space:nowrap;
+  }
+  .tag.exam{background:#FBEAEA; border-color:#E5C3C3; color:#8C2F2F;}
+  .tag.due{background:#FBF3DE; border-color:#E6D4A0; color:#8A6A1F;}
+  .tag.quiz{background:#ECEBF8; border-color:#CBC7E8; color:#4A3F8C;}
+  .tag.rrw{background:#E6F0FA; border-color:#B9D1EA; color:#1F4E79;}
+  .tag.holiday{background:#EDEDED; border-color:#D6D6D6; color:#5B5B5B;}
+
+
+  .break-card{
+    display:flex; align-items:center; gap:14px;
+    background:repeating-linear-gradient(135deg, #F1EEE6 0 10px, #ECE8DE 10px 20px);
+    border:1px dashed var(--rule);
+    border-radius:12px;
+    padding:12px 20px;
+    margin:0 0 12px 0;
+    font-size:.9rem;
+    color:var(--ink-soft);
+  }
+  .break-card .mono{color:var(--teal-deep); font-size:.82rem;}
+
+  .legend-note{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px 20px;
+    margin-bottom:36px;
+    font-size:.88rem;
+    color:var(--ink-soft);
+  }
+  .legend-note .tag{margin-right:4px;}
+  .legend-note p{margin:10px 0 0 0;}
+  .intro-cols{display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start;}
+  .intro-col > p{margin-top:0;}
+  .intro-col .kd-head{margin-top:0;}
+  @media(max-width:720px){ .intro-cols{grid-template-columns:1fr; gap:12px;} }
+  .legend-key{border-top:1px solid var(--line); padding-top:12px; margin-top:14px !important;}
+
+  .blocks{list-style:none; padding:0; margin:0;}
+  .blocks li{margin:0 0 2px 0;}
+  .time{font-family:'IBM Plex Mono', monospace; font-size:.76rem; color:var(--teal-deep); background:#EEF6F2; border-radius:4px; padding:1px 6px; margin-right:6px; white-space:nowrap;}
+  .hw{margin:6px 0 0 0 !important; font-size:.86rem !important;}
+  .hw-label{font-weight:600; color:var(--teal-deep);}
+  .kd-head{font-size:1.05rem; margin:16px 0 6px 0;}
+  .key-dates{margin:0; padding-left:20px;}
+  .key-dates li{margin:2px 0;}
+  footer{
+    text-align:center; padding:28px 32px 50px;
+    color:var(--ink-soft); font-size:.85rem;
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to schedule</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="eyebrow">PSY 225 · Spring 2027 · Tue/Thu 2:00 – 4:45 pm</div>
+    <h1>Course Schedule — Overview</h1>
+    <p class="sub">A week-by-week map of the semester, with each class day’s plan and homework. Course materials for each week are in Canvas.</p>
+  </div>
+</header>
+
+<main id="main" class="layout">
+
+  <div class="legend-note">
+    <div class="intro-cols">
+      <div class="intro-col">
+        <h2 class="kd-head">How class works</h2>
+        <p>We meet twice a week for 2 hours 45 minutes, with a short break about halfway through. Most days have two parts: learn a new idea (lecture + activity), then practice it (a second activity, a Jamovi lab, or a Research Results Workshop). Each unit takes three weeks and ends with a quiz and exam review on Tuesday and the exam on Thursday.</p>
+      </div>
+      <div class="intro-col">
+        <h2 class="kd-head">Key dates</h2>
+        <ul class="key-dates">
+          <li><strong>Jan 11:</strong> First day of classes (our first class is Tue, Jan 12)</li>
+          <li><strong>Jan 18:</strong> No classes (university holiday)</li>
+          <li><strong>Jan 19:</strong> Last day to add/drop</li>
+          <li><strong>Mar 1 – 7:</strong> Spring Break (no class)</li>
+          <li><strong>Mar 17:</strong> Last day to withdraw with a W</li>
+          <li><strong>Mar 25:</strong> No class (university holiday)</li>
+          <li><strong>Apr 27:</strong> Swap day (Thursday classes meet, so we meet); last class meeting</li>
+          <li><strong>Apr 28:</strong> Swap day (Friday classes meet)</li>
+          <li><strong>Apr 29:</strong> Reading Day (no class)</li>
+          <li><strong>Thu, May 6, 3:00 – 6:00 pm:</strong> Exam #5 (final)</li>
+        </ul>
+      </div>
+    </div>
+    <p class="legend-key"><strong>Tag key:</strong> <span class="tag exam">exam</span> exam or exam review &nbsp;·&nbsp;
+    <span class="tag due">homework</span> homework assigned or due &nbsp;·&nbsp;
+    <span class="tag quiz">quiz</span> in-class quiz &nbsp;·&nbsp;
+    <span class="tag rrw">RRW</span> Research Results Workshop &nbsp;·&nbsp;
+    <span class="tag holiday">no class</span> university holiday or break</p>
+  </div>
+
+  <div class="unit">
+    <div class="unit-head">
+      <span class="unit-num">Unit 1</span>
+      <h2>Descriptive Statistics</h2>
+      <span class="unit-span">Jan 12 – Jan 28</span>
+    </div>
+    <div class="week-card">
+      <div class="wk-meta"><div class="wk-num">Week 1</div><div class="wk-dates">Jan 12 – 14</div><div class="wk-tags" role="group" aria-label="Deadlines and notes"><span class="tag due">HW #1 assigned</span></div></div>
+      <div class="wk-body">
+        <h3>Welcome &amp; Basic Concepts in Statistics</h3>
+        <ul class="days">
+          <li class="day"><div class="day-label"><span class="dow">Tue</span> Jan 12</div><div><ul class="blocks"><li><span class="time">2:00 – 3:15</span> Syllabus review and introductions</li><li><span class="time">3:30 – 4:45</span> Lecture 1a + Activity 1a: Variables and measurement</li></ul><p class="hw"><span class="hw-label">Homework:</span> HW #1 assigned (due 1/21). Read ch. 1 and 2 (pp. 2 – 48).</p><span class="visually-hidden">. </span><span class="note">First day of class</span></div></li>
+          <li class="day"><div class="day-label"><span class="dow">Thu</span> Jan 14</div><div><ul class="blocks"><li><span class="time">2:00 – 3:15</span> Lecture 1b + Activity 1b: Visualizing data</li><li><span class="time">3:30 – 4:45</span> Jamovi install and orientation</li></ul><p class="hw"><span class="hw-label">Homework:</span> Read ch. 3 (pp. 52 – 68).</p></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="week-card">
+      <div class="wk-meta"><div class="wk-num">Week 2</div><div class="wk-dates">Jan 19 – 21</div><div class="wk-tags" role="group" aria-label="Deadlines and notes"><span class="tag due">HW #1 due</span><span class="tag rrw">RRW #1</span></div></div>
+      <div class="wk-body">
+        <h3>Central Tendency, Variability &amp; Research Results Workshop 1</h3>
+        <ul class="days">
+          <li class="day"><div class="day-label"><span class="dow">Tue</span> Jan 19</div><div><ul class="blocks"><li><span class="time">2:00 – 3:15</span> Lecture 2a + Activity 2a: Central tendency</li><li><span class="time">3:30 – 4:45</span> Lecture 2b + Activity 2b: Variability</li></ul><p class="hw"><span class="hw-label">Homework:</span> Read article for RRW #1 and answer starting questions. Complete HW #1.</p><span class="visually-hidden">. </span><span class="note">Last day to add/drop</span></div></li>
+          <li class="day"><div class="day-label"><span class="dow">Thu</span> Jan 21</div><div><ul class="blocks"><li><span class="time">2:00 – 3:15</span> Lab 1: Central tendency and variability in Jamovi</li><li><span class="time">3:30 – 4:45</span> Research Results Workshop #1: Descriptive statistics</li></ul><p class="hw"><span class="hw-label">Homework:</span> HW #1 due. Study for Quiz #1.</p></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="week-card">
+      <div class="wk-meta"><div class="wk-num">Week 3</div><div class="wk-dates">Jan 26 – 28</div><div class="wk-tags" role="group" aria-label="Deadlines and notes"><span class="tag quiz">Quiz #1</span><span class="tag exam">Exam #1</span></div></div>
+      <div class="wk-body">
+        <h3>Quiz 1, Exam 1 Review &amp; Exam 1</h3>
+        <ul class="days">
+          <li class="day"><div class="day-label"><span class="dow">Tue</span> Jan 26</div><div><ul class="blocks"><li><span class="time">2:00 – 2:15</span> Quiz #1: Central tendency and variability</li><li><span class="time">2:30 – 4:45</span> Exam #1 review</li></ul><p class="hw"><span class="hw-label">Homework:</span> Study for Exam #1.</p></div></li>
+          <li class="day"><div class="day-label"><span class="dow">Thu</span> Jan 28</div><div><ul class="blocks"><li>Exam #1</li></ul><p class="hw"><span class="hw-label">Homework:</span> Read ch. 4 and 5 (pp. 70 – 85).</p></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="unit">
+    <div class="unit-head">
+      <span class="unit-num">Unit 2</span>
+      <h2>Distributions &amp; Hypothesis Testing</h2>
+      <span class="unit-span">Feb 2 – Feb 18</span>
+    </div>
+    <div class="week-card">
+      <div class="wk-meta"><div class="wk-num">Week 4</div><div class="wk-dates">Feb 2 – 4</div><div class="wk-tags" role="group" aria-label="Deadlines and notes"><span class="tag due">HW #2 assigned</span></div></div>
+      <div class="wk-body">
+        <h3>The Normal Distribution, z-scores &amp; Sampling</h3>
+        <ul class="days">
+          <li class="day"><div class="day-label"><span class="dow">Tue</span> Feb 2</div><div><ul class="blocks"><li><span class="time">2:00 – 3:15</span> Lecture 3 + Activity 3: The normal distribution and z-scores</li><li><span class="time">3:30 – 4:45</span> Lecture 4: Populations, samples, and probability</li></ul><p class="hw"><span class="hw-label">Homework:</span> HW #2 assigned (due 2/16). Read ch. 6 (pp. 87 – 93).</p></div></li>
+          <li class="day"><div class="day-label"><span class="dow">Thu</span> Feb 4</div><div><ul class="blocks"><li><span class="time">2:00 – 3:15</span> Lab 2: z-scores in Jamovi</li><li><span class="time">3:30 – 4:45</span> Lecture 5 + Activity 4: Sampling distribution of the mean and standard error</li></ul><p class="hw"><span class="hw-label">Homework:</span> Read ch. 7 (pp. 97 – 111). Study for Quiz #2.</p></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="week-card">
+      <div class="wk-meta"><div class="wk-num">Week 5</div><div class="wk-dates">Feb 9 – 11</div><div class="wk-tags" role="group" aria-label="Deadlines and notes"><span class="tag quiz">Quiz #2</span></div></div>
+      <div class="wk-body">
+        <h3>The Logic of Hypothesis Testing</h3>
+        <ul class="days">
+          <li class="day"><div class="day-label"><span class="dow">Tue</span> Feb 9</div><div><ul class="blocks"><li><span class="time">2:00 – 2:15</span> Quiz #2: z-scores</li><li><span class="time">2:30 – 4:45</span> Lecture 6 + Activity 5: The logic of hypothesis testing</li></ul><p class="hw"><span class="hw-label">Homework:</span> Read ch. 7 (pp. 112 – 113).</p></div></li>
+          <li class="day"><div class="day-label"><span class="dow">Thu</span> Feb 11</div><div><ul class="blocks"><li><span class="time">2:00 – 3:15</span> Lecture 7 + Activity 6: One-sample z-tests</li><li><span class="time">3:30 – 4:45</span> Lecture 8 + Activity 7: Decision errors, effect size, and power</li></ul><p class="hw"><span class="hw-label">Homework:</span> Study for Quiz #3. Complete HW #2.</p></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="week-card">
+      <div class="wk-meta"><div class="wk-num">Week 6</div><div class="wk-dates">Feb 16 – 18</div><div class="wk-tags" role="group" aria-label="Deadlines and notes"><span class="tag due">HW #2 due</span><span class="tag quiz">Quiz #3</span><span class="tag exam">Exam #2</span></div></div>
+      <div class="wk-body">
+        <h3>Quiz 3, Exam 2 Review &amp; Exam 2</h3>
+        <ul class="days">
+          <li class="day"><div class="day-label"><span class="dow">Tue</span> Feb 16</div><div><ul class="blocks"><li><span class="time">2:00 – 2:15</span> Quiz #3: Hypothesis testing</li><li><span class="time">2:30 – 4:45</span> Exam #2 review</li></ul><p class="hw"><span class="hw-label">Homework:</span> HW #2 due. Study for Exam #2.</p></div></li>
+          <li class="day"><div class="day-label"><span class="dow">Thu</span> Feb 18</div><div><ul class="blocks"><li>Exam #2</li></ul><p class="hw"><span class="hw-label">Homework:</span> Read ch. 8 (pp. 116 – 125).</p></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="unit">
+    <div class="unit-head">
+      <span class="unit-num">Unit 3</span>
+      <h2>t-tests</h2>
+      <span class="unit-span">Feb 23 – Mar 18</span>
+    </div>
+    <div class="week-card">
+      <div class="wk-meta"><div class="wk-num">Week 7</div><div class="wk-dates">Feb 23 – 25</div><div class="wk-tags" role="group" aria-label="Deadlines and notes"><span class="tag due">HW #3 assigned</span></div></div>
+      <div class="wk-body">
+        <h3>One-Sample &amp; Related-Samples t-tests</h3>
+        <ul class="days">
+          <li class="day"><div class="day-label"><span class="dow">Tue</span> Feb 23</div><div><ul class="blocks"><li><span class="time">2:00 – 3:15</span> Lecture 9 + Activity 8: One-sample t-tests</li><li><span class="time">3:30 – 4:45</span> Lab 3: One-sample t-tests in Jamovi</li></ul><p class="hw"><span class="hw-label">Homework:</span> HW #3 assigned (due 3/16). Read ch. 9 (pp. 128 – 135).</p></div></li>
+          <li class="day"><div class="day-label"><span class="dow">Thu</span> Feb 25</div><div><ul class="blocks"><li><span class="time">2:00 – 3:15</span> Lecture 10 + Activity 9: Related-samples t-tests</li><li><span class="time">3:30 – 4:45</span> Lab 4: Related-samples t-tests in Jamovi</li></ul><p class="hw"><span class="hw-label">Homework:</span> Read ch. 10 (pp. 139 – 150).</p></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="break-card" role="note">
+      <span class="tag holiday">no class</span>
+      <span><span class="mono">Mar 1 – 7</span> · Spring Break</span>
+    </div>
+    <div class="week-card">
+      <div class="wk-meta"><div class="wk-num">Week 8</div><div class="wk-dates">Mar 9 – 11</div><div class="wk-tags" role="group" aria-label="Deadlines and notes"><span class="tag rrw">RRW #2</span></div></div>
+      <div class="wk-body">
+        <h3>Independent-Samples t-tests &amp; Assumptions</h3>
+        <ul class="days">
+          <li class="day"><div class="day-label"><span class="dow">Tue</span> Mar 9</div><div><ul class="blocks"><li><span class="time">2:00 – 3:15</span> Lecture 11 + Activity 10: Independent-samples t-tests</li><li><span class="time">3:30 – 4:45</span> Lab 5: Independent-samples t-tests in Jamovi</li></ul><p class="hw"><span class="hw-label">Homework:</span> Read ch. 10 (pp. 150 – 151). Read article for RRW #2 and answer starting questions.</p></div></li>
+          <li class="day"><div class="day-label"><span class="dow">Thu</span> Mar 11</div><div><ul class="blocks"><li><span class="time">2:00 – 3:15</span> Lecture 12 + Activity 11: Assumptions of t-tests and t-test review</li><li><span class="time">3:30 – 4:45</span> Research Results Workshop #2: Independent-samples t-test</li></ul><p class="hw"><span class="hw-label">Homework:</span> Study for Quiz #4.</p></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="week-card">
+      <div class="wk-meta"><div class="wk-num">Week 9</div><div class="wk-dates">Mar 16 – 18</div><div class="wk-tags" role="group" aria-label="Deadlines and notes"><span class="tag due">HW #3 due</span><span class="tag quiz">Quiz #4</span><span class="tag exam">Exam #3</span></div></div>
+      <div class="wk-body">
+        <h3>Quiz 4, Exam 3 Review &amp; Exam 3</h3>
+        <ul class="days">
+          <li class="day"><div class="day-label"><span class="dow">Tue</span> Mar 16</div><div><ul class="blocks"><li><span class="time">2:00 – 2:15</span> Quiz #4: t-tests</li><li><span class="time">2:30 – 4:45</span> Exam #3 review</li></ul><p class="hw"><span class="hw-label">Homework:</span> HW #3 due. Study for Exam #3.</p><span class="visually-hidden">. </span><span class="note">Mar 17 is the last day to withdraw with a W</span></div></li>
+          <li class="day"><div class="day-label"><span class="dow">Thu</span> Mar 18</div><div><ul class="blocks"><li>Exam #3</li></ul><p class="hw"><span class="hw-label">Homework:</span> Read ch. 11 (pp. 156 – 170).</p></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="unit">
+    <div class="unit-head">
+      <span class="unit-num">Unit 4</span>
+      <h2>ANOVA</h2>
+      <span class="unit-span">Mar 23 – Apr 8</span>
+    </div>
+    <div class="week-card">
+      <div class="wk-meta"><div class="wk-num">Week 10</div><div class="wk-dates">Mar 23 – 25</div><div class="wk-tags" role="group" aria-label="Deadlines and notes"><span class="tag due">HW #4 assigned</span><span class="tag holiday">Mar 25 no class</span></div></div>
+      <div class="wk-body">
+        <h3>Introduction to ANOVA</h3>
+        <ul class="days">
+          <li class="day"><div class="day-label"><span class="dow">Tue</span> Mar 23</div><div><ul class="blocks"><li><span class="time">2:00 – 3:15</span> Lecture 13 + Activity 12: What is ANOVA? Types and sources of variability</li><li><span class="time">3:30 – 4:45</span> Lecture 14 + Activity 13: One-way between-subjects ANOVA and its assumptions</li></ul><p class="hw"><span class="hw-label">Homework:</span> HW #4 assigned (due 4/6).</p></div></li>
+          <li class="day off"><div class="day-label"><span class="dow">Thu</span> Mar 25</div><div>No class (university holiday)</div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="week-card">
+      <div class="wk-meta"><div class="wk-num">Week 11</div><div class="wk-dates">Mar 30 – Apr 1</div><div class="wk-tags" role="group" aria-label="Deadlines and notes"><span class="tag quiz">Quiz #5</span><span class="tag rrw">RRW #3</span></div></div>
+      <div class="wk-body">
+        <h3>Follow-Up Comparisons, Jamovi Lab 6 &amp; Research Results Workshop 3</h3>
+        <ul class="days">
+          <li class="day"><div class="day-label"><span class="dow">Tue</span> Mar 30</div><div><ul class="blocks"><li><span class="time">2:00 – 3:15</span> Lecture 15 + Activity 14: Follow-up comparisons</li><li><span class="time">3:30 – 4:45</span> Activity 15: More ANOVA</li></ul><p class="hw"><span class="hw-label">Homework:</span> Study for Quiz #5. Read article for RRW #3 and answer starting questions.</p></div></li>
+          <li class="day"><div class="day-label"><span class="dow">Thu</span> Apr 1</div><div><ul class="blocks"><li><span class="time">2:00 – 2:15</span> Quiz #5: ANOVA basics</li><li><span class="time">2:30 – 3:45</span> Lab 6: ANOVA in Jamovi</li><li><span class="time">4:00 – 4:45</span> Research Results Workshop #3: One-way between-subjects ANOVA</li></ul><p class="hw"><span class="hw-label">Homework:</span> Study for Quiz #6. Complete HW #4.</p></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="week-card">
+      <div class="wk-meta"><div class="wk-num">Week 12</div><div class="wk-dates">Apr 6 – 8</div><div class="wk-tags" role="group" aria-label="Deadlines and notes"><span class="tag due">HW #4 due</span><span class="tag quiz">Quiz #6</span><span class="tag exam">Exam #4</span></div></div>
+      <div class="wk-body">
+        <h3>Quiz 6, Exam 4 Review &amp; Exam 4</h3>
+        <ul class="days">
+          <li class="day"><div class="day-label"><span class="dow">Tue</span> Apr 6</div><div><ul class="blocks"><li><span class="time">2:00 – 2:15</span> Quiz #6: ANOVA and follow-up comparisons</li><li><span class="time">2:30 – 4:45</span> Exam #4 review</li></ul><p class="hw"><span class="hw-label">Homework:</span> HW #4 due. Study for Exam #4.</p></div></li>
+          <li class="day"><div class="day-label"><span class="dow">Thu</span> Apr 8</div><div><ul class="blocks"><li>Exam #4</li></ul><p class="hw"><span class="hw-label">Homework:</span> Read ch. 12 (pp. 175 – 194).</p></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="unit">
+    <div class="unit-head">
+      <span class="unit-num">Unit 5</span>
+      <h2>Correlation &amp; Regression</h2>
+      <span class="unit-span">Apr 13 – Apr 27</span>
+    </div>
+    <div class="week-card">
+      <div class="wk-meta"><div class="wk-num">Week 13</div><div class="wk-dates">Apr 13 – 15</div><div class="wk-tags" role="group" aria-label="Deadlines and notes"><span class="tag due">HW #5 assigned</span><span class="tag rrw">RRW #4</span></div></div>
+      <div class="wk-body">
+        <h3>Correlation</h3>
+        <ul class="days">
+          <li class="day"><div class="day-label"><span class="dow">Tue</span> Apr 13</div><div><ul class="blocks"><li><span class="time">2:00 – 3:15</span> Lecture 16 + Activity 16: Scatterplots and Pearson’s <em>r</em></li><li><span class="time">3:30 – 4:45</span> Lecture 17 + Activity 17: Hypothesis testing with correlation</li></ul><p class="hw"><span class="hw-label">Homework:</span> HW #5 assigned (due 4/27). Read article for RRW #4 and answer starting questions.</p></div></li>
+          <li class="day"><div class="day-label"><span class="dow">Thu</span> Apr 15</div><div><ul class="blocks"><li><span class="time">2:00 – 3:15</span> Lab 7: Correlation in Jamovi</li><li><span class="time">3:30 – 4:45</span> Research Results Workshop #4: Correlation</li></ul><p class="hw"><span class="hw-label">Homework:</span> Read ch. 13 (pp. 198 – 210). Study for Quiz #7.</p></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="week-card">
+      <div class="wk-meta"><div class="wk-num">Week 14</div><div class="wk-dates">Apr 20 – 22</div><div class="wk-tags" role="group" aria-label="Deadlines and notes"><span class="tag quiz">Quiz #7</span></div></div>
+      <div class="wk-body">
+        <h3>Linear Regression</h3>
+        <ul class="days">
+          <li class="day"><div class="day-label"><span class="dow">Tue</span> Apr 20</div><div><ul class="blocks"><li><span class="time">2:00 – 2:15</span> Quiz #7: Correlation</li><li><span class="time">2:30 – 4:45</span> Lecture 18 + Activity 18: Introduction to linear regression</li></ul></div></li>
+          <li class="day"><div class="day-label"><span class="dow">Thu</span> Apr 22</div><div><ul class="blocks"><li><span class="time">2:00 – 3:15</span> Lab 8: Regression in Jamovi</li><li><span class="time">3:30 – 4:45</span> Activity 19: Correlation and regression review</li></ul><p class="hw"><span class="hw-label">Homework:</span> Study for Quiz #8. Complete HW #5.</p></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="week-card">
+      <div class="wk-meta"><div class="wk-num">Week 15</div><div class="wk-dates">Apr 27 – 29</div><div class="wk-tags" role="group" aria-label="Deadlines and notes"><span class="tag due">HW #5 due</span><span class="tag quiz">Quiz #8</span><span class="tag exam">Exam #5 review</span></div></div>
+      <div class="wk-body">
+        <h3>Quiz 8, Exam 5 Review &amp; Reading Day</h3>
+        <ul class="days">
+          <li class="day"><div class="day-label"><span class="dow">Tue</span> Apr 27</div><div><ul class="blocks"><li><span class="time">2:00 – 2:15</span> Quiz #8: Regression</li><li><span class="time">2:30 – 4:45</span> Exam #5 review</li></ul><p class="hw"><span class="hw-label">Homework:</span> HW #5 due. Study for Exam #5.</p><span class="visually-hidden">. </span><span class="note">Swap day: Thursday classes meet, so we meet as usual (last class meeting)</span></div></li>
+          <li class="day off"><div class="day-label"><span class="dow">Thu</span> Apr 29</div><div>Reading Day (no class)</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="unit">
+    <div class="unit-head">
+      <span class="unit-num">Finals</span>
+      <h2>Final Exam</h2>
+      <span class="unit-span">Apr 30 – May 6</span>
+    </div>
+    <div class="week-card">
+      <div class="wk-meta"><div class="wk-num">Week 16</div><div class="wk-dates">May 6</div><div class="wk-tags" role="group" aria-label="Deadlines and notes"><span class="tag exam">Exam #5</span></div></div>
+      <div class="wk-body">
+        <h3>Exam 5 (Final)</h3>
+        <p>Thursday, May 6, 3:00 – 6:00 pm. Have a wonderful summer!</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  PSY 225 · Course Schedule Overview · Spring 2027 · University of North Carolina Wilmington
+</footer>
+
+</body>
+</html>
